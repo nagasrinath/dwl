@@ -166,6 +166,25 @@ static const Key keys[] = {
 	TAGKEYS(          XKB_KEY_9, XKB_KEY_parenleft,                     8),
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_q,           quit,             {0} },
 
+	/* screenshots (grim/slurp/wl-clipboard/swappy) */
+	{ MODKEY,                    XKB_KEY_s,           spawn,            SHCMD("mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png && notify-send 'Screenshot saved'") },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_s,           spawn,            SHCMD("mkdir -p ~/Pictures/Screenshots && grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png && notify-send 'Screenshot saved'") },
+	{ MODKEY|WLR_MODIFIER_CTRL,  XKB_KEY_s,           spawn,            SHCMD("grim -g \"$(slurp)\" - | wl-copy && notify-send 'Screenshot copied to clipboard'") },
+	{ MODKEY|WLR_MODIFIER_CTRL|WLR_MODIFIER_SHIFT, XKB_KEY_s, spawn,    SHCMD("grim -g \"$(slurp)\" - | swappy -f -") },
+
+	/* clipboard history (cliphist) */
+	{ MODKEY,                    XKB_KEY_v,           spawn,            SHCMD("cliphist list | fuzzel --dmenu --with-nth=2 | cliphist decode | wl-copy") },
+
+	/* volume and media keys */
+	{ 0,                         XKB_KEY_XF86AudioRaiseVolume, spawn,  SHCMD("$HOME/.local/bin/volctl up") },
+	{ 0,                         XKB_KEY_XF86AudioLowerVolume, spawn,  SHCMD("$HOME/.local/bin/volctl down") },
+	{ 0,                         XKB_KEY_XF86AudioMute,        spawn,  SHCMD("$HOME/.local/bin/volctl mute") },
+	{ 0,                         XKB_KEY_XF86AudioMicMute,     spawn,  SHCMD("$HOME/.local/bin/volctl micmute") },
+	{ 0,                         XKB_KEY_XF86AudioPlay,        spawn,  SHCMD("playerctl play-pause") },
+	{ 0,                         XKB_KEY_XF86AudioNext,        spawn,  SHCMD("playerctl next") },
+	{ 0,                         XKB_KEY_XF86AudioPrev,        spawn,  SHCMD("playerctl previous") },
+	{ 0,                         XKB_KEY_XF86AudioStop,        spawn,  SHCMD("playerctl stop") },
+
 	/* Ctrl-Alt-Backspace and Ctrl-Alt-Fx used to be handled by X server */
 	{ WLR_MODIFIER_CTRL|WLR_MODIFIER_ALT,XKB_KEY_Terminate_Server, quit, {0} },
 	/* Ctrl-Alt-Fx is used to switch to another VT, if you don't know what a VT is

@@ -236,6 +236,7 @@ struct Monitor {
 
 typedef struct {
 	const char *name;
+	int enable;
 	float mfact;
 	int nmaster;
 	float scale;
@@ -1209,6 +1210,7 @@ createmon(struct wl_listener *listener, void *data)
 	size_t i;
 	struct wlr_output_state state;
 	Monitor *m;
+	int enable = 1;
 
 	if (!wlr_output_init_render(wlr_output, alloc, drw))
 		return;
@@ -1226,6 +1228,7 @@ createmon(struct wl_listener *listener, void *data)
 	m->tagset[0] = m->tagset[1] = 1;
 	for (r = monrules; r < END(monrules); r++) {
 		if (!r->name || strstr(wlr_output->name, r->name)) {
+			enable = r->enable;
 			m->m.x = r->x;
 			m->m.y = r->y;
 			m->mfact = r->mfact;
@@ -1250,7 +1253,7 @@ createmon(struct wl_listener *listener, void *data)
 	LISTEN(&wlr_output->events.destroy, &m->destroy, cleanupmon);
 	LISTEN(&wlr_output->events.request_state, &m->request_state, requestmonstate);
 
-	wlr_output_state_set_enabled(&state, 1);
+	wlr_output_state_set_enabled(&state, enable);
 	wlr_output_commit_state(wlr_output, &state);
 	wlr_output_state_finish(&state);
 
@@ -1283,6 +1286,8 @@ createmon(struct wl_listener *listener, void *data)
 	 * output (such as DPI, scale factor, manufacturer, etc).
 	 */
 	m->scene_output = wlr_scene_output_create(scene, wlr_output);
+	if (!enable)
+		return;
 	if (m->m.x == -1 && m->m.y == -1)
 		wlr_output_layout_add_auto(output_layout, wlr_output);
 	else
@@ -3242,7 +3247,7 @@ updatebar(Monitor *m)
 
 	m->b.scale = m->wlr_output->scale;
 	m->lrpad = m->drw->font->height;
-	m->b.height = m->drw->font->height + 2;
+	m->b.height = barheight > 0 ? MAX(barheight, m->drw->font->height) : m->drw->font->height + 2;
 	m->b.real_height = (int)((float)m->b.height / m->wlr_output->scale);
 }
 
